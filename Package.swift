@@ -14,8 +14,8 @@ let package = Package(
     targets: [
     .binaryTarget(
         name: "AdshiftSDK",
-        url: "https://github.com/AdShift/ios-sdk/releases/download/v3.1.0/AdshiftSDK.xcframework.zip",
-        checksum: "402b9e13ecd2f6d32b433b7a8c12394234ea5532787ea11032f5650b05ad837c"
+        url: "https://github.com/AdShift/ios-sdk/releases/download/v3.1.1/AdshiftSDK.xcframework.zip",
+        checksum: "48c0e1bd096908937cbd8a07bc82b501a2356eb970388ab3fc771c587f20bcb5"
     )
     ]
 )
