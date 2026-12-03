@@ -2,6 +2,14 @@
 
 All notable changes to the AdShift iOS SDK will be documented in this file.
 
+## [3.1.1] - 2026-12-03
+
+### Fixed
+- **Apps built with Xcode 26.4 or newer** — such an app could stop at launch ("freed pointer was not the last allocation") when other Swift code in it, for example a Flutter plugin, was linked together with the SDK. Update to 3.1.1; nothing else changes in your integration.
+
+### Upgrading
+- **CocoaPods: point your `Podfile` at the 3.1.1 podspec** — `pod 'AdshiftSDK', :podspec => 'https://raw.githubusercontent.com/AdShift/ios-sdk/v3.1.1/AdshiftSDK.podspec'`. Swift Package Manager: update the package to 3.1.1.
+
 ## [3.1.0] - 2026-11-19
 
 ### Changed
