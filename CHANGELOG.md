@@ -2,6 +2,36 @@
 
 All notable changes to the AdShift iOS SDK will be documented in this file.
 
+## [4.0.0] - Unreleased
+
+### Added
+- **`logSession()`** — reports a session yourself: it sends an `app_open`. Use it in an app the user does not open on screen, where the SDK sends none by itself (see "Changed"). Call it after `start()`. Nothing is sent within `appOpenDebounceMs` of the last `app_open`, nor right after `start()` while the app is coming onto the screen: the SDK's own `app_open` is that session.
+- **`onAPIKeyVerdict(_:)`** — tells your app whether the API key was accepted: `.valid` or `.invalid`, on the main thread, once per verdict. A listener set after the verdict gets it at once. After `.invalid` nothing is sent: events stay on the device and the key is checked again at the next launch.
+- **Events tracked before `start()` are kept** — up to 100, for at most 7 days. They are sent after `start()`, with the consent in effect at `start()`. In 3.x such a call was refused with `notStarted`; after `stop()` it still is.
+- **`setPartnerUserId(partner:userId:)`** — passes the ID a partner's SDK gives the user, for integrations that ask for it. Call it on every launch, as soon as you have the ID, before or after `start()`, and again when the ID changes; `nil` removes it from later events.
+- **New names for two constants** — `ASInAppEventType.spentCredits` and `ASInAppEventParameterName.channel`. The old names, `.spentCredit` and `.afChannel`, still work and are deprecated.
+
+### Changed
+- **`app_open` is sent when the app becomes active, not at `start()`** — a launch in the background (a silent push, background refresh) sends no `app_open` and counts no time on screen. If the user opens the app later in the same launch, one `app_open` goes out then. `start()` and its completion handler never wait for the app to come on screen. A launch in the background makes no network request unless your app reports something. The first launch still sends the install at `start()`.
+- **Sessions, active users and retention can go down** — for an app that often starts in the background, where 3.x counted each such start as a session.
+- **An app that never comes on screen has no sessions** — unless it calls `logSession()`.
+- **Your own `app_open` event is a session** — `track(event: .customEvent("app_open"))` sends an `app_open` like `logSession()`, with your values, while the app is on screen. Within `appOpenDebounceMs` of the last `app_open`, while the app is not on screen, or before `start()`, it is not sent and the completion handler gets `"status": "skipped"`. The keys the SDK sets itself (`click_id`, `click_time`, `pid`, `c`, `is_retargeting`, `open_source`, `open_trigger`, `fg_time_total_ms`) are removed from your values.
+- **Your own `app_install` event is refused** — with `AdShiftError.invalidEvent`: the SDK sends the install itself. Both names are compared without surrounding spaces and in any case.
+- **A link that is not a RightLink link is sent to AdShift** — when the app is opened by such a link and you pass it to the SDK, the link goes out with the `app_open`. The SDK first removes the values of parameters named like passwords and tokens (`token`, `password`, `access_token`, `id_token`, `refresh_token`, `otp`, `sig` and similar), in the query and in the fragment, and a user name and password written in the address. The user name and password stay where taking them out would change the host the link names: with a `\` in front of the `@`, or with a `\` or nothing right behind it. A link longer than 2048 bytes is not sent. Your listener gets `notFound` as before. In 3.x nothing of such a link left the device.
+- **A link with an ad network's click id sends an `app_open` when the app is already open** — for example a link with `gclid` passed to the SDK while the app is on screen. Any other link that is not a RightLink link sends nothing then.
+- **The same URL passed twice within 10 seconds is one link** — now also for a URL that is not a RightLink link: your listener is called once.
+- **Ad revenue of any amount is sent** — `logAdRevenue` no longer drops an impression over 10 USD. Such an impression does not count for SKAdNetwork.
+- **The SDK no longer deletes an event that waited more than 7 days** — it sends it, as 3.x did not. An event older than 7 days is still not counted.
+- **An accepted API key is remembered for 24 hours** — within that time `start(completionHandler:)` reports `api_key_validation_status` `"valid"` at once. Otherwise the key is checked when the app becomes active or has something to send, so a launch in the background can report `"pending"` for as long as it lasts.
+
+### Upgrading
+- **Swift Package Manager: update the package to 4.0.0. CocoaPods: point your `Podfile` at the 4.0.0 podspec** — `pod 'AdshiftSDK', :podspec => 'https://raw.githubusercontent.com/AdShift/ios-sdk/v4.0.0/AdshiftSDK.podspec'`. The SDK is not on the CocoaPods trunk, so a line with a version requirement installs 3.0.0 at most.
+- **An ordinary app needs no code change.**
+- **If you wait for consent before `start()`, do not track before it** — events tracked before `start()` are now kept on the device and sent once you start.
+- **If your app works without being opened on screen**, call `logSession()` where a session should count.
+- **If you tracked `app_open` or `app_install` yourself**, see "Changed": the first is now a session with the interval of `appOpenDebounceMs`, the second is refused.
+- **Review your privacy disclosures** — if they say that links from other domains do not leave the device, update them.
+
 ## [3.1.1] - 2026-12-03
 
 ### Fixed
