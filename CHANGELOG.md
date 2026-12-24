@@ -8,6 +8,7 @@ All notable changes to the AdShift iOS SDK will be documented in this file.
 - **`logSession()`** — reports a session yourself: it sends an `app_open`. Use it in an app the user does not open on screen, where the SDK sends none by itself (see "Changed"). Call it after `start()`. Nothing is sent within `appOpenDebounceMs` of the last `app_open`, nor right after `start()` while the app is coming onto the screen: the SDK's own `app_open` is that session.
 - **`onAPIKeyVerdict(_:)`** — tells your app whether the API key was accepted: `.valid` or `.invalid`, on the main thread, once per verdict. A listener set after the verdict gets it at once. After `.invalid` nothing is sent: events stay on the device and the key is checked again at the next launch.
 - **Events tracked before `start()` are kept** — up to 100, for at most 7 days. They are sent after `start()`, with the consent in effect at `start()`. In 3.x such a call was refused with `notStarted`; after `stop()` it still is.
+- **`setPartnerUserId(partner:userId:)`** — passes the ID a partner's SDK gives the user, for integrations that ask for it. Call it on every launch, as soon as you have the ID, before or after `start()`, and again when the ID changes; `nil` removes it from later events.
 - **New names for two constants** — `ASInAppEventType.spentCredits` and `ASInAppEventParameterName.channel`. The old names, `.spentCredit` and `.afChannel`, still work and are deprecated.
 
 ### Changed
